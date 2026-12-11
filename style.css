@@ -198,6 +198,21 @@ body {
   transform: translateX(-50%) translateY(0) scale(1);
 }
 
+/* Position in the list during a long hold, just above the letter. */
+.nav-place {
+  position: absolute;
+  bottom: 63.5cqmin;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 4.2cqmin;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  color: #e8fbff;
+  text-shadow: 0 0.3cqmin 1.1cqmin rgba(0, 0, 0, 0.95);
+  pointer-events: none;
+  z-index: 6;
+}
+
 /* --- The panel (Contenedor base transparente) ------------------------------------- */
 .panel {
   position: absolute;
