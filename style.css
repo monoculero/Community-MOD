@@ -92,6 +92,21 @@ body {
   transform: translate(-50%, -50%) rotate(90deg);
 }
 
+/* --- Fondo tipo panal debajo del arco de wheels ------------------------------- */
+.wheel-honeycomb-bg {
+  position: absolute;
+  left: 50%;
+  bottom: 6.75cqmin;
+  width: 100cqw;
+  height: auto;
+  max-height: 55cqmin;
+  transform: translateX(-50%);
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.85;
+}
+
 /* --- The wheel (Bajadas un poco más) --------------------------------------------- */
 .wheels {
   position: absolute;
@@ -100,7 +115,7 @@ body {
   padding: 0;
   list-style: none;
   pointer-events: none;
-  z-index: 2;
+  z-index: 3;
 }
 
 .wheels li {
@@ -120,7 +135,7 @@ body {
   opacity: var(--fade);
   transition: transform 0.32s ease, opacity 0.32s ease, filter 0.32s ease;
   filter: drop-shadow(0 -0.8cqmin 1.8cqmin rgba(0, 0, 0, 0.7));
-  z-index: 2;
+  z-index: 3;
   will-change: transform, opacity;
 }
 
@@ -134,7 +149,7 @@ body {
   filter:
     drop-shadow(0 0 1.8cqmin rgba(255, 245, 196, 1))
     drop-shadow(0 -1.1cqmin 2cqmin rgba(0, 0, 0, 0.8));
-  z-index: 3;
+  z-index: 4;
 }
 
 .wheels li > img {
@@ -241,8 +256,8 @@ body {
 /* --- Máquina / cabinet abajo a la izquierda (medidas en cm) ---------------------- */
 .table-cabinet {
   position: absolute;
-  bottom: 1cm;
-  left: 5.5cm;
+  bottom: 2.4cm;
+  left: 6.5cm;
   width: 10.5cm;
   height: 6cm;
   display: flex;
@@ -264,7 +279,7 @@ body {
 /* --- Logo del fabricante con medidas en cm --- */
 .manufacturer-logo {
   position: absolute;
-  bottom: 1.4cm;
+  bottom: 2.6cm;
   right: 3.5cm;
   width: 12.5cm;
   height: 5cm;
@@ -364,10 +379,10 @@ body {
   white-space: nowrap;
 }
 
-/* --- Recuadro de historia / contexto centrado abajo (aparece tras 1s) ------------ */
+/* --- Recuadro de historia / contexto centrado abajo ------------------------- */
 .table-lore-box {
   position: absolute;
-  bottom: 4.5cqmin;
+  bottom: 5.6cqmin;
   left: 50%;
   transform: translateX(-50%);
   width: 36cqw;
@@ -426,6 +441,41 @@ body {
 span.table-lore-rom {
   color: #336699 !important;
   -webkit-text-fill-color: #336699 !important;
+}
+
+/* --- Nombre del fichero por separado justo debajo del recuadro --------------- */
+.table-filename-block {
+  position: absolute;
+  bottom: 2.0cqmin;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 42cqw;
+  z-index: 7;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
+}
+
+.table-filename-block[hidden] {
+  display: none !important;
+}
+
+.table-filename-text {
+  padding: 0.35cqmin 1.1cqw;
+  border: 0.16cqmin solid rgba(255, 210, 30, 0.78);
+  border-radius: 0.6cqmin;
+  background: rgba(6, 11, 20, 0.88);
+  box-shadow: 0 0.25cqmin 1cqmin rgba(0, 0, 0, 0.85);
+  font-family: "Roboto Bold", "Trebuchet MS", Arial, sans-serif;
+  font-size: 0.95cqw;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #9be8ff;
+  text-shadow: 0 0.15cqmin 0.6cqmin rgba(0, 0, 0, 0.95);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* --- Apartado propio de Description debajo de Features ----------------------- */
@@ -529,3 +579,4 @@ span.table-lore-rom {
   text-shadow: 0 0.2cqmin 0.75cqmin rgba(0, 0, 0, 0.95);
   line-height: 1;
 }
+```[cite: 6]

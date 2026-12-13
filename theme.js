@@ -180,6 +180,8 @@ const authorsEl = document.getElementById("authors");
 const factsEl = document.getElementById("facts");
 const ratingBlockEl = document.getElementById("table-rating-block");
 const ratingStarsEl = document.getElementById("table-rating-stars");
+const filenameBlockEl = document.getElementById("table-filename-block");
+const filenameTextEl = document.getElementById("table-filename-text");
 const featuresBlockEl = document.getElementById("table-features-block");
 const featuresEl = document.getElementById("table-features");
 const descriptionBlockEl = document.getElementById("table-description-block");
@@ -254,6 +256,39 @@ function drawCabinetLetters(entry) {
 
   navLetterEl.src = url;
   updateNavLettersVisibility();
+}
+
+// --- Nombre del fichero arriba a la derecha ----------------------------------
+function hideTableFilename() {
+  if (filenameTextEl) filenameTextEl.textContent = "";
+  if (filenameBlockEl) filenameBlockEl.hidden = true;
+}
+
+function getTableFilename(entry) {
+  if (!entry || typeof entry !== "object") return "";
+  const table = entry.table || {};
+  const raw =
+    table.filename ||
+    table.file ||
+    table.path ||
+    table.vpx ||
+    table.name ||
+    "";
+
+  return String(raw).trim().split(/[\\/]/).pop();
+}
+
+function drawTableFilename(entry) {
+  if (!filenameBlockEl || !filenameTextEl) return;
+
+  const filename = getTableFilename(entry);
+  if (!filename) {
+    hideTableFilename();
+    return;
+  }
+
+  filenameTextEl.textContent = filename;
+  filenameBlockEl.hidden = false;
 }
 
 // --- Estrellas de rating encima de Features ----------------------------------
@@ -503,6 +538,7 @@ function drawSelection(list) {
   if (empty) {
     stage.dataset.view = "tables";
     hideNavLetters();
+    hideTableFilename();
     hideTableRating();
     hideTableFeatures();
     hideTableDescription();
@@ -518,6 +554,7 @@ function drawSelection(list) {
   stage.dataset.view = picking ? "collections" : "tables";
   if (picking) {
     hideNavLetters();
+    hideTableFilename();
     hideTableRating();
     hideTableFeatures();
     hideTableDescription();
@@ -580,6 +617,7 @@ function drawTable(entry, index) {
     ? table.authors.join(", ")
     : vpin.t("frontend.theme.unknown_author", "Unknown Author");
   drawFacts([game.manufacturer, game.year, game.type]);
+  drawTableFilename(entry);
   drawTableRating(entry);
   drawTableFeatures(entry);
   drawTableDescription(entry);
@@ -603,6 +641,7 @@ function drawCollection(row) {
     ? vpin.t("theme.tables", { one: "{count} Table", other: "{count} Tables" }, { count })
     : "";
   drawFacts([row.is_filter ? vpin.t("theme.filter", "Filter") : vpin.t("theme.collection", "Collection")]);
+  hideTableFilename();
   hideTableRating();
   hideTableFeatures();
   hideTableDescription();
