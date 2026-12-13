@@ -1,6 +1,6 @@
 {
   "name": "Community-MOD",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "author": "monoculero",
   "description": "Custom VPinFE cabinet theme featuring dynamic navigation jump letters, personal ratings, table technical feature badges (nFozzy, Fleep, SSF, FastFlips, LUT, Scorbit, FlexDMD), live NVRAM high-score rankings, bottom table info card with highlighted ROM name, cabinet thumbnail, instruction card, manufacturer logo, custom wheel arc layout, and wheel click audio.",
   "layouts": {"cab": "preview.png"},
