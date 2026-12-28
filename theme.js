@@ -736,6 +736,8 @@ function drawManufacturer(manufacturer) {
   const aliases = {
     "chicago-gaming-company": "cgc",
     "chicago-gaming": "cgc",
+    "spooky-pinball": "spooky",
+    "spooky-pinball-llc": "spooky",
   };
   if (aliases[slug]) {
     slug = aliases[slug];
