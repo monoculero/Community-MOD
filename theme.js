@@ -12,11 +12,16 @@ window.receiveEvent = receiveEvent;  // core delivers every message through this
 
 const NAV_LETTERS_MS = 1200;
 const LORE_DELAY_MS = 0000;
+const WHEEL_SOUND_COOLDOWN_MS = 100;
 
 let navLettersTimer = null;
 let navLettersActive = false;
 let lastCabinetLetter = null;
 let loreTimer = null;
+
+let wheelSoundReady = false;
+let lastWheelSoundAt = 0;
+let lastSelectedTableKey = "";
 
 start();
 
@@ -44,7 +49,36 @@ async function start() {
   if (option("startCollectionSelection", false)) await vpin.openCollectionPicker();
 
   draw();
+
+  // Inicializa la clave de selección actual sin disparar clic en el arranque
+  const initialList = typeof vpin.activeList === "function" ? vpin.activeList() : null;
+  if (initialList && initialList.current) {
+    lastSelectedTableKey = `${initialList.kind}:${getEntryKey(initialList.current)}`;
+  }
+
   document.body.dataset.ready = "true";
+  setTimeout(() => {
+    wheelSoundReady = true;
+  }, 200);
+}
+
+function playWheelClick(entryKey, kind = "tables") {
+  if (!wheelSoundReady) return;
+
+  const scopedKey = entryKey ? `${kind}:${entryKey}` : "";
+  if (scopedKey && scopedKey === lastSelectedTableKey) return;
+  if (scopedKey) lastSelectedTableKey = scopedKey;
+
+  const sound = document.getElementById("wheel-sound");
+  if (!sound) return;
+
+  const now = performance.now();
+  if (now - lastWheelSoundAt < WHEEL_SOUND_COOLDOWN_MS) return;
+  lastWheelSoundAt = now;
+
+  sound.volume = 0.6;
+  sound.currentTime = 0;
+  sound.play().catch(() => {});
 }
 
 function triggerNavLetters() {
@@ -573,39 +607,7 @@ panelEl.addEventListener("animationend", () => panelEl.classList.remove("enterin
 
 document.addEventListener("DOMContentLoaded", () => {
   const sound = document.getElementById("wheel-sound");
-  if (!sound) return;
-
-  sound.volume = 0.6;
-
-  let isReady = false;
-
-  const observer = new MutationObserver((mutations) => {
-    for (const mutation of mutations) {
-      if (mutation.type === "attributes" && mutation.attributeName === "class") {
-        const target = mutation.target;
-        if (target.classList.contains("selected")) {
-          if (isReady) {
-            sound.currentTime = 0;
-            sound.play().catch(() => {});
-          }
-        }
-      }
-    }
-  });
-
-  const wheelsContainer = document.querySelector(".wheels");
-  if (wheelsContainer) {
-    observer.observe(wheelsContainer, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ["class"]
-    });
-
-    setTimeout(() => {
-      isReady = true;
-    }, 200);
-  }
+  if (sound) sound.volume = 0.6;
 });
 
 function drawTable(entry, index) {
@@ -724,11 +726,20 @@ function drawCabinet(entry, index) {
 function drawManufacturer(manufacturer) {
   if (!makerImgEl || !makerBoxEl) return;
 
-  const slug = String(manufacturer || "")
+  let slug = String(manufacturer || "")
     .trim()
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
+
+  // Alias de fabricantes
+  const aliases = {
+    "chicago-gaming-company": "cgc",
+    "chicago-gaming": "cgc",
+  };
+  if (aliases[slug]) {
+    slug = aliases[slug];
+  }
 
   if (!slug) {
     makerBoxEl.hidden = true;
@@ -891,11 +902,25 @@ async function receiveEvent(message) {
         drawCabinetLetters(list.current);
         triggerNavLetters();           // keep the letter up for as long as the hold travels
       }
+      if (list.current) {
+        playWheelClick(getEntryKey(list.current), list.kind);
+      }
     }
     return;
   }
 
-  if (message.type === "TableIndexUpdate" || message.type === "TableDataChange") draw();
+  if (message.type === "TableIndexUpdate") {
+    draw();
+    const list = vpin.activeList();
+    if (list && list.length > 0 && list.current) {
+      playWheelClick(getEntryKey(list.current), list.kind);
+    }
+    return;
+  }
+
+  if (message.type === "TableDataChange") {
+    draw();
+  }
 }
 
 function draw() {
